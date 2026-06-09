@@ -256,32 +256,26 @@ class Advanced_Import_Admin {
 	 * @return string
 	 */
 	public function template_button( $item ) {
-		/*Start buffering*/
-		ob_start();
-
 		if ( $this->is_template_available( $item ) ) {
-			$data_theme = isset( $item['theme']['slug'] ) && advanced_import_get_current_theme_slug() !== $item['theme']['slug'] ? 'data-theme="' . esc_attr( wp_json_encode( $item['theme'] ) ) . '"' : '';
-			$plugins    = isset( $item['plugins'] ) && is_array( $item['plugins'] ) ? ' data-plugins="' . esc_attr( wp_json_encode( $item['plugins'] ) ) . '"' : '';
-			?>
-			<a class="button ai-demo-import ai-item-import is-button is-default is-primary is-large button-primary" href="#" aria-label="<?php esc_attr_e( 'Import', 'advanced-import' ); ?>" <?php echo $plugins; ?> <?php echo $data_theme; ?>>
-				<span class="dashicons dashicons-download"></span><?php esc_html_e( 'Import', 'advanced-import' ); ?>
-			</a>
-			<?php
+			$button  = '<a class="button ai-demo-import ai-item-import is-button is-default is-primary is-large button-primary" href="#" aria-label="' . esc_attr__( 'Import', 'advanced-import' ) . '"';
+
+			if ( isset( $item['theme']['slug'] ) && advanced_import_get_current_theme_slug() !== $item['theme']['slug'] ) {
+				$button .= ' data-theme="' . esc_attr( wp_json_encode( $item['theme'] ) ) . '"';
+			}
+			if ( isset( $item['plugins'] ) && is_array( $item['plugins'] ) ) {
+				$button .= ' data-plugins="' . esc_attr( wp_json_encode( $item['plugins'] ) ) . '"';
+			}
+
+			$button .= '><span class="dashicons dashicons-download"></span>' . esc_html__( 'Import', 'advanced-import' ) . '</a>';
 		} else {
-			?>
-			<a class="button is-button is-default is-primary is-large button-primary"
-				href="<?php echo esc_url( isset( $item['pro_url'] ) ? $item['pro_url'] : '#' ); ?>"
-				target="_blank"
-				aria-label="<?php esc_attr_e( 'View Pro', 'advanced-import' ); ?>">
-				<span class="dashicons dashicons-awards"></span><?php esc_html_e( 'View Pro', 'advanced-import' ); ?>
-			</a>
-			<?php
+			$button  = '<a class="button is-button is-default is-primary is-large button-primary"';
+			$button .= ' href="' . esc_url( isset( $item['pro_url'] ) ? $item['pro_url'] : '#' ) . '"';
+			$button .= ' target="_blank"';
+			$button .= ' aria-label="' . esc_attr__( 'View Pro', 'advanced-import' ) . '">';
+			$button .= '<span class="dashicons dashicons-awards"></span>' . esc_html__( 'View Pro', 'advanced-import' ) . '</a>';
 		}
 
-		/*removes the buffer (without printing it), and returns its content.*/
-		$render_button = ob_get_clean();
-
-		$render_button = apply_filters( 'advanced_import_template_import_button', $render_button, $item );
+		$render_button = apply_filters( 'advanced_import_template_import_button', $button, $item );
 		return $render_button;
 	}
 
@@ -292,7 +286,8 @@ class Advanced_Import_Admin {
 	 * @return void
 	 */
 	public function wp_enqueue_styles() {
-		wp_enqueue_style( $this->plugin_name, ADVANCED_IMPORT_URL . 'assets/css/advanced-import-admin' . ADVANCED_IMPORT_SCRIPT_PREFIX . '.css', array( 'wp-admin', 'dashicons' ), $this->version, 'all' );
+		$asset = require ADVANCED_IMPORT_PATH . 'build/index.asset.php';
+		wp_enqueue_style( $this->plugin_name, ADVANCED_IMPORT_URL . 'build/index.css', array( 'wp-admin', 'dashicons' ), $asset['version'], 'all' );
 		wp_enqueue_media();
 	}
 
@@ -303,31 +298,31 @@ class Advanced_Import_Admin {
 	 * @return void
 	 */
 	public function wp_enqueue_scripts() {
-		// Isotope Js.
+		$asset = require ADVANCED_IMPORT_PATH . 'build/index.asset.php';
+
 		wp_enqueue_script(
-			'isotope', // Handle.
+			'isotope',
 			ADVANCED_IMPORT_URL . '/assets/library/isotope/isotope.pkgd' . ADVANCED_IMPORT_SCRIPT_PREFIX . '.js',
-			array( 'jquery' ), // Dependencies, defined above.
-			'3.0.6', // Version: File modification time.
-			true // Enqueue the script in the footer.
+			array( 'jquery' ),
+			'3.0.6',
+			true
 		);
 
-		// sweetalert2 Js.
 		wp_enqueue_script(
-			'sweetalert2', // Handle.
+			'sweetalert2',
 			ADVANCED_IMPORT_URL . '/assets/library/sweetalert2/sweetalert2.all' . ADVANCED_IMPORT_SCRIPT_PREFIX . '.js',
-			array( 'jquery' ), // Dependencies, defined above.
-			'3.0.6', // Version: File modification time.
-			true // Enqueue the script in the footer.
+			array( 'jquery' ),
+			'3.0.6',
+			true
 		);
 
-		wp_enqueue_script( $this->plugin_name, ADVANCED_IMPORT_URL . 'assets/js/advanced-import-admin' . ADVANCED_IMPORT_SCRIPT_PREFIX . '.js', array( 'jquery', 'masonry' ), $this->version, true );
+		wp_enqueue_script( $this->plugin_name, ADVANCED_IMPORT_URL . 'build/index.js', array_merge( $asset['dependencies'], array( 'jquery' ,'masonry') ), $asset['version'], true );
 		wp_localize_script(
 			$this->plugin_name,
 			'advanced_import_object',
 			array(
 				'ajaxurl' => admin_url( 'admin-ajax.php' ),
-				'wpnonce' => wp_create_nonce( 'advanced_import_nonce' ),
+				'wpnonce' => wp_create_nonce( 'advanced-import' ),
 				'text'    => array(
 					'failed'        => esc_html__( 'Failed', 'advanced-import' ),
 					'error'         => esc_html__( 'Error', 'advanced-import' ),
@@ -429,12 +424,36 @@ class Advanced_Import_Admin {
 	}
 
 	/**
+	 * Validate that unzipped content contains only JSON files and an uploads folder.
+	 *
+	 * @access private
+	 * @param array|null $dirlist Directory listing from WP_Filesystem.
+	 * @return bool True if valid, false otherwise.
+	 */
+	private function validate_unzipped_content( $dirlist ) {
+		foreach ( (array) $dirlist as $filename => $fileinfo ) {
+			if ( $fileinfo['type'] == 'd' ) {
+				if ( $filename == 'uploads' ) {
+					continue;
+				}
+				return false;
+			} else {
+				$filetype = wp_check_filetype( $filename, $this->mime_types() );
+				if ( empty( $filetype['ext'] ) || $filetype['ext'] != 'json' ) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * Add admin menus
 	 *
 	 * @access public
 	 */
 	public function import_menu() {
-		$this->hook_suffix[] = add_theme_page( esc_html__( 'Demo Import ', 'advanced-import' ), esc_html__( 'Demo Import' ), 'manage_options', 'advanced-import', array( $this, 'demo_import_screen' ) );
+		$this->hook_suffix[] = add_theme_page( esc_html__( 'Demo Import ', 'advanced-import' ), esc_html__( 'Demo Import', 'advanced-import' ), 'manage_options', 'advanced-import', array( $this, 'demo_import_screen' ) );
 		$this->hook_suffix[] = add_management_page( esc_html__( 'Advanced Import', 'advanced-import' ), esc_html__( 'Advanced Import', 'advanced-import' ), 'manage_options', 'advanced-import-tool', array( $this, 'demo_import_screen' ) );
 		$this->hook_suffix   = apply_filters( 'advanced_import_menu_hook_suffix', $this->hook_suffix );
 	}
@@ -448,7 +467,7 @@ class Advanced_Import_Admin {
 	public function demo_import_screen() {
 		do_action( 'advanced_import_before_demo_import_screen' );
 
-		$this->step = isset( $_GET['step'] ) ? sanitize_key( $_GET['step'] ) : current( array_keys( $this->steps ) );
+		$this->step = isset( $_GET['step'] ) ? sanitize_key( wp_unslash( $_GET['step'] ) ) : current( array_keys( $this->steps ) );
 
 		echo '<div class="ai-body">';
 
@@ -482,7 +501,7 @@ class Advanced_Import_Admin {
 			$welcome_msg .= ' <p>' . sprintf( esc_html__( 'Thank you for choosing the %s theme. This quick demo import setup will help you configure your new website like theme demo. It will install the required WordPress plugins, default content and tell you a little about Help &amp; Support options. It should only take less than 5 minutes.', 'advanced-import' ), wp_get_theme() ) . '</p>';
 		}
 		$welcome_msg .= '</div>';
-		echo advanced_import_allowed_html( apply_filters( 'advanced_import_welcome_message', $welcome_msg ) );
+		echo wp_kses_post( apply_filters( 'advanced_import_welcome_message', $welcome_msg ) );
 
 		if ( get_theme_mod( 'advanced_import_setup_complete', false ) && $pagenow != 'tools.php' ) {
 			?>
@@ -514,7 +533,7 @@ class Advanced_Import_Admin {
 			WP_Filesystem();
 			global  $wp_filesystem;
 			$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
-			$upload_zip_archive = $_FILES['ai-upload-zip-archive'];
+			$upload_zip_archive = $_FILES['ai-upload-zip-archive']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$unzipfile          = unzip_file( $upload_zip_archive['tmp_name'], ADVANCED_IMPORT_TEMP );
 			if ( is_wp_error( $unzipfile ) ) {
 				wp_send_json_error(
@@ -525,29 +544,13 @@ class Advanced_Import_Admin {
 			}
 			/*(check) Zip should contain json file and uploads folder only*/
 			$dirlist = $wp_filesystem->dirlist( ADVANCED_IMPORT_TEMP );
-			foreach ( (array) $dirlist as $filename => $fileinfo ) {
-				if ( $fileinfo['type'] == 'd' ) {
-					if ( $filename == 'uploads' ) {
-						continue;
-					} else {
-						$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
-						wp_send_json_error(
-							array(
-								'message' => esc_html__( 'Invalid Zip File', 'advanced-import' ),
-							)
-						);
-					}
-				} else {
-					$filetype = wp_check_filetype( $filename, $this->mime_types() );
-					if ( empty( $filetype['ext'] ) || $filetype['ext'] != 'json' ) {
-						$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
-						wp_send_json_error(
-							array(
-								'message' => esc_html__( 'Invalid Zip File', 'advanced-import' ),
-							)
-						);
-					}
-				}
+			if ( ! $this->validate_unzipped_content( $dirlist ) ) {
+				$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
+				wp_send_json_error(
+					array(
+						'message' => esc_html__( 'Invalid Zip File', 'advanced-import' ),
+					)
+				);
 			}
 			wp_send_json_success(
 				array(
@@ -604,29 +607,13 @@ class Advanced_Import_Admin {
 			}
 			/*(check) Zip should contain json file and uploads folder only*/
 			$dirlist = $wp_filesystem->dirlist( ADVANCED_IMPORT_TEMP );
-			foreach ( (array) $dirlist as $filename => $fileinfo ) {
-				if ( $fileinfo['type'] == 'd' ) {
-					if ( $filename == 'uploads' ) {
-						continue;
-					} else {
-						$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
-						wp_send_json_error(
-							array(
-								'message' => esc_html__( 'Invalid Zip File', 'advanced-import' ),
-							)
-						);
-					}
-				} else {
-					$filetype = wp_check_filetype( $filename, $this->mime_types() );
-					if ( empty( $filetype['ext'] ) || $filetype['ext'] != 'json' ) {
-						$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
-						wp_send_json_error(
-							array(
-								'message' => esc_html__( 'Invalid Zip File', 'advanced-import' ),
-							)
-						);
-					}
-				}
+			if ( ! $this->validate_unzipped_content( $dirlist ) ) {
+				$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
+				wp_send_json_error(
+					array(
+						'message' => esc_html__( 'Invalid Zip File', 'advanced-import' ),
+					)
+				);
 			}
 			wp_send_json_success(
 				array(
@@ -677,7 +664,7 @@ class Advanced_Import_Admin {
 				}
 			}
 
-			$max_size     = (int) apply_filters( 'import_attachment_size_limit', 0 );
+			$max_size     = (int) apply_filters( 'advanced_import_attachment_size_limit', 0 );
 			$request_args = array(
 				'timeout'            => 30,
 				'redirection'        => 3,
@@ -742,6 +729,7 @@ class Advanced_Import_Admin {
 				wp_send_json_error(
 					array(
 						'error'   => 1,
+						/* translators: %s: maximum file size */
 						'message' => sprintf( esc_html__( 'Remote file is too large, limit is %s', 'advanced-import' ), size_format( $max_size ) ),
 					)
 				);
@@ -761,29 +749,13 @@ class Advanced_Import_Admin {
 
 			/*(check) Zip should contain json file and uploads folder only*/
 			$dirlist = $wp_filesystem->dirlist( ADVANCED_IMPORT_TEMP );
-			foreach ( (array) $dirlist as $filename => $fileinfo ) {
-				if ( $fileinfo['type'] == 'd' ) {
-					if ( $filename == 'uploads' ) {
-						continue;
-					} else {
-						$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
-						wp_send_json_error(
-							array(
-								'message' => esc_html__( 'Invalid Zip File', 'advanced-import' ),
-							)
-						);
-					}
-				} else {
-					$filetype = wp_check_filetype( $filename, $this->mime_types() );
-					if ( empty( $filetype['ext'] ) || $filetype['ext'] != 'json' ) {
-						$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
-						wp_send_json_error(
-							array(
-								'message' => esc_html__( 'Invalid Zip File', 'advanced-import' ),
-							)
-						);
-					}
-				}
+			if ( ! $this->validate_unzipped_content( $dirlist ) ) {
+				$wp_filesystem->rmdir( ADVANCED_IMPORT_TEMP, true );
+				wp_send_json_error(
+					array(
+						'message' => esc_html__( 'Invalid Zip File', 'advanced-import' ),
+					)
+				);
 			}
 			wp_send_json_success(
 				array(
@@ -820,8 +792,8 @@ class Advanced_Import_Admin {
 					$unique_types = array_unique( $types );
 					foreach ( $unique_types as $cat_index => $single_type ) {
 						?>
-						<li class="ai-filter-btn ai-type-filter" data-filter=".<?php echo strtolower( esc_attr( $single_type ) ); ?>">
-							<?php echo ucfirst( esc_html( $single_type ) ); ?>
+						<li class="ai-filter-btn ai-type-filter" data-filter=".<?php echo esc_attr( strtolower( $single_type ) ); ?>">
+							<?php echo esc_html( ucfirst( $single_type ) ); ?>
 							<span class="ai-count"></span>
 
 						</li>
@@ -872,8 +844,8 @@ class Advanced_Import_Admin {
 									}
 									$unique_categories[] = $single_cat;
 									?>
-									<li class="ai-filter-btn" data-filter=".<?php echo strtolower( esc_attr( $single_cat ) ); ?>">
-										<?php echo ucfirst( esc_html( $single_cat ) ); ?>
+									<li class="ai-filter-btn" data-filter=".<?php echo esc_attr( strtolower( $single_cat ) ); ?>">
+										<?php echo esc_html( ucfirst( $single_cat ) ); ?>
 										<span class="ai-count"></span>
 									</li>
 									<?php
@@ -906,8 +878,8 @@ class Advanced_Import_Admin {
 							$data_template_type = 'data-template_type="url"';
 						}
 					} else {
-						$data_template      = 'data-template_url="' . esc_attr( wp_json_encode( $template_url ) ) . '"';
-						$data_template_type = 'data-template_type="array"';
+					$data_template      = 'data-template_url="' . esc_attr( wp_json_encode( $template_url ) ) . '"';
+					$data_template_type = 'data-template_type="array"';
 					}
 					?>
 					<div aria-label="<?php echo esc_attr( $demo_list['title'] ); ?>"
@@ -920,7 +892,9 @@ class Advanced_Import_Admin {
 					?>
 					"
 						<?php
-						echo $this->is_template_available( $demo_list ) ? $data_template . ' ' . $data_template_type : '';
+						if ( $this->is_template_available( $demo_list ) ) {
+							echo $data_template . ' ' . $data_template_type; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						}
 						?>
 					>
 						<?php
@@ -956,7 +930,7 @@ class Advanced_Import_Admin {
 										<span class="dashicons dashicons-visibility"></span><?php esc_html_e( 'Preview', 'advanced-import' ); ?>
 									</a>
 									<?php
-									echo $this->template_button( $demo_list );
+									echo $this->template_button( $demo_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 									?>
 								</div>
 								<?php
@@ -965,7 +939,7 @@ class Advanced_Import_Admin {
 									echo '<ul class="ai-keywords hidden">';
 									foreach ( $keywords as $cat_index => $single_keywords ) {
 										?>
-										<li class="<?php echo strtolower( esc_attr( $single_keywords ) ); ?>"><?php echo ucfirst( esc_html( $single_keywords ) ); ?></li>
+										<li class="<?php echo esc_attr( strtolower( $single_keywords ) ); ?>"><?php echo esc_html( ucfirst( $single_keywords ) ); ?></li>
 										<?php
 									}
 									echo '</ul>';
@@ -995,10 +969,11 @@ class Advanced_Import_Admin {
 			<form action="" method="post" enctype="multipart/form-data" id="ai-upload-zip-form">
 				<h3 class="media-title"><?php esc_html_e( 'Upload a zip file containing demo content', 'advanced-import' ); ?> </h3>
 				<div class="input-file"><input type="file" name="ai-upload-zip-archive" id="ai-upload-zip-archive" size="50" /></div>
-				<p>
-					<?php
+					<p>
+						<?php
 					wp_nonce_field( 'advanced-import' );
-					printf( __( 'Maximum upload file size: %s', 'advanced-import' ), size_format( wp_max_upload_size() ) );
+					/* translators: %s: maximum upload file size */
+					echo esc_html( sprintf( __( 'Maximum upload file size: %s', 'advanced-import' ), size_format( wp_max_upload_size() ) ) );
 					?>
 				</p>
 				<div id='ai-empty-file' class="error hidden">
@@ -1051,7 +1026,18 @@ class Advanced_Import_Admin {
 
 		/*check for security*/
 		check_admin_referer( 'advanced-import' );
-		$theme_info = isset( $_POST['themeInfo'] ) ? $_POST['themeInfo'] : array();
+		$theme_info_raw = isset( $_POST['themeInfo'] ) ? wp_unslash( $_POST['themeInfo'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		if ( is_array( $theme_info_raw ) ) {
+			$theme_info = $theme_info_raw;
+		} elseif ( is_string( $theme_info_raw ) ) {
+			$theme_info = (array) json_decode( $theme_info_raw, true );
+			if ( ! is_array( $theme_info ) ) {
+				$theme_info = array();
+			}
+		} else {
+			$theme_info = array();
+		}
+		$theme_info = array_map( 'sanitize_text_field', $theme_info );
 		if ( ! current_user_can( 'install_themes' ) || ! $theme_info ) {
 			wp_send_json_error(
 				array(
@@ -1066,7 +1052,10 @@ class Advanced_Import_Admin {
 		do_action( 'advanced_import_before_theme_screen' );
 		?>
 		<div class="ai-notification-title">
-			<p><?php printf( esc_html__( 'We are installing the %s theme...', 'advanced-import' ), esc_html( $theme_info['title'] ) ); ?></p>
+			<p><?php
+			/* translators: %s: theme name */
+			printf( esc_html__( 'We are installing the %s theme...', 'advanced-import' ), esc_html( $theme_info['title'] ) );
+			?></p>
 		</div>
 
 		<?php
@@ -1082,7 +1071,18 @@ class Advanced_Import_Admin {
 
 		/*check for security*/
 		check_admin_referer( 'advanced-import' );
-		$theme_info = isset( $_POST['themeInfo'] ) ? $_POST['themeInfo'] : array();
+		$theme_info_raw = isset( $_POST['themeInfo'] ) ? wp_unslash( $_POST['themeInfo'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		if ( is_array( $theme_info_raw ) ) {
+			$theme_info = $theme_info_raw;
+		} elseif ( is_string( $theme_info_raw ) ) {
+			$theme_info = (array) json_decode( $theme_info_raw, true );
+			if ( ! is_array( $theme_info ) ) {
+				$theme_info = array();
+			}
+		} else {
+			$theme_info = array();
+		}
+		$theme_info = array_map( 'sanitize_text_field', $theme_info );
 		if ( ! current_user_can( 'install_themes' ) || ! $theme_info ) {
 			wp_send_json_error(
 				array(
@@ -1130,7 +1130,20 @@ class Advanced_Import_Admin {
 		</div>
 		<ul class="ai-plugins-wrap hidden">
 			<?php
-			$recommended_plugins = isset( $_POST['recommendedPlugins'] ) ? (array) $_POST['recommendedPlugins'] : array();
+			$recommended_plugins_raw = isset( $_POST['recommendedPlugins'] ) ? wp_unslash( $_POST['recommendedPlugins'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			if ( is_array( $recommended_plugins_raw ) ) {
+				$recommended_plugins = $recommended_plugins_raw;
+			} elseif ( is_string( $recommended_plugins_raw ) ) {
+				$recommended_plugins = (array) json_decode( $recommended_plugins_raw, true );
+				if ( ! is_array( $recommended_plugins ) ) {
+					$recommended_plugins = array();
+				}
+			} else {
+				$recommended_plugins = array();
+			}
+			$recommended_plugins = array_map( function( $plugin ) {
+				return is_array( $plugin ) ? array_map( 'sanitize_text_field', $plugin ) : sanitize_text_field( (string) $plugin );
+			}, $recommended_plugins );
 			if ( count( $recommended_plugins ) ) {
 				foreach ( $recommended_plugins as $index => $recommended_plugin ) {
 					?>
@@ -1243,7 +1256,8 @@ class Advanced_Import_Admin {
 				$post_type_title       = ! empty( $first['type_title'] ) ? $first['type_title'] : ucwords( $post_type ) . 's';
 				$content[ $post_type ] = array(
 					'title'            => $post_type_title,
-					'description'      => sprintf( esc_html__( 'This will create default %s as seen in the demo.', 'advanced-import' ), $post_type_title ),
+					/* translators: %s: post type title */
+				'description'      => sprintf( esc_html__( 'This will create default %s as seen in the demo.', 'advanced-import' ), $post_type_title ),
 					'pending'          => esc_html__( 'Pending.', 'advanced-import' ),
 					'installing'       => esc_html__( 'Installing.', 'advanced-import' ),
 					'success'          => esc_html__( 'Success.', 'advanced-import' ),
@@ -1321,7 +1335,7 @@ class Advanced_Import_Admin {
 				// dont check if already have content installed.
 			);
 		}
-		$content = apply_filters( $this->theme_name . '_theme_view_setup_step_content', $content );
+		$content = apply_filters( 'advanced_import_' . $this->theme_name . '_theme_view_setup_step_content', $content );
 
 		$this->total_request = $total_content;
 		return $content;
@@ -1344,8 +1358,13 @@ class Advanced_Import_Admin {
 		check_admin_referer( 'advanced-import' );
 
 		if ( isset( $_POST['template_url'] ) ) {
-			$this->current_template_url  = is_array( $_POST['template_url'] ) ? (array) $_POST['template_url'] : sanitize_url( $_POST['template_url'] );
-			$this->current_template_type = sanitize_text_field( $_POST['template_type'] );
+			$template_url = wp_unslash( $_POST['template_url'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			if ( is_array( $template_url ) ) {
+				$this->current_template_url = array_map( 'sanitize_url', $template_url );
+			} else {
+				$this->current_template_url = sanitize_url( $template_url );
+			}
+			$this->current_template_type = isset( $_POST['template_type'] ) ? sanitize_text_field( wp_unslash( $_POST['template_type'] ) ) : '';
 		}
 
 		do_action( 'advanced_import_before_content_screen' );
@@ -1354,7 +1373,7 @@ class Advanced_Import_Admin {
 		<div class="ai-notification-title">
 			<p>
 				<?php
-				esc_html_e( 'It\'s time to insert some demo content for your new WordPress Site. Once inserted, this content can be managed from the WordPress admin dashboard. ' )
+				esc_html_e( 'It\'s time to insert some demo content for your new WordPress Site. Once inserted, this content can be managed from the WordPress admin dashboard. ', 'advanced-import' )
 				?>
 			</p>
 		</div>
@@ -1405,9 +1424,14 @@ class Advanced_Import_Admin {
 	* return JSON
 	*/
 	public function import_content() {
-
 		/*check for security*/
-		check_admin_referer( 'advanced_import_nonce' );
+		if ( ! check_ajax_referer( 'advanced-import', 'wpnonce' ) ) {
+			wp_send_json_error(
+				array(
+					'message' => esc_html__( 'Security check failed.', 'advanced-import' ),
+				)
+			);
+		}
 
 		if ( ! current_user_can( 'upload_files' ) ) {
 			wp_send_json_error(
@@ -1417,8 +1441,13 @@ class Advanced_Import_Admin {
 			);
 		}
 		if ( isset( $_POST['template_url'] ) ) {
-			$this->current_template_url  = is_array( $_POST['template_url'] ) ? (array) $_POST['template_url'] : sanitize_url( $_POST['template_url'] );
-			$this->current_template_type = sanitize_text_field( $_POST['template_type'] );
+			$template_url = wp_unslash( $_POST['template_url'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			if ( is_array( $template_url ) ) {
+				$this->current_template_url = array_map( 'sanitize_url', $template_url );
+			} else {
+				$this->current_template_url = sanitize_url( $template_url );
+			}
+			$this->current_template_type = isset( $_POST['template_type'] ) ? sanitize_text_field( wp_unslash( $_POST['template_type'] ) ) : '';
 		}
 
 		/*Move to Trash default page and post*/
@@ -1431,12 +1460,12 @@ class Advanced_Import_Admin {
 			wp_trash_post( $hello_world_post->ID );
 		}
 
-		$content_slug = isset( $_POST['content'] ) ? sanitize_title( $_POST['content'] ) : '';
+		$content_slug = isset( $_POST['content'] ) ? sanitize_title( wp_unslash( $_POST['content'] ) ) : '';
 
 		$content = $this->advanced_import_setup_content_steps();
 
 		/*check for security again*/
-		if ( ! check_ajax_referer( 'advanced_import_nonce', 'wpnonce' ) || empty( $content_slug ) || ! isset( $content[ $content_slug ] ) ) {
+		if ( ! check_ajax_referer( 'advanced-import', 'wpnonce' ) || empty( $content_slug ) || ! isset( $content[ $content_slug ] ) ) {
 			wp_send_json_error(
 				array(
 					'error'   => 1,
@@ -1466,8 +1495,8 @@ class Advanced_Import_Admin {
 				 * import_content_widgets_data
 				 * import_menu_and_options
 				 * */
-				if ( call_user_func( $this_content['install_callback'] ) ) {
-					$result = call_user_func( $this_content['install_callback'] );
+				$result = call_user_func( $this_content['install_callback'] );
+				if ( $result ) {
 
 					$this->log( esc_html__( 'Finish writing ', 'advanced-import' ) . count( $this->delay_posts, COUNT_RECURSIVE ) . esc_html__( ' delayed posts to transient ', 'advanced-import' ) );
 					set_transient( 'delayed_posts', $this->delay_posts, 60 * 60 * 24 );
@@ -1484,7 +1513,7 @@ class Advanced_Import_Admin {
 							'retry'         => time(),
 							'retry_count'   => $result['retry_count'],
 							'content'       => $content_slug,
-							'_wpnonce'      => wp_create_nonce( 'advanced_import_nonce' ),
+							'_wpnonce'      => wp_create_nonce( 'advanced-import' ),
 							'message'       => $this_content['installing'],
 							'logs'          => $this->logs,
 							'errors'        => $this->errors,
@@ -1510,7 +1539,7 @@ class Advanced_Import_Admin {
 				'action'        => 'import_content',
 				'proceed'       => 'true',
 				'content'       => $content_slug,
-				'_wpnonce'      => wp_create_nonce( 'advanced_import_nonce' ),
+				'_wpnonce'      => wp_create_nonce( 'advanced-import' ),
 				'message'       => $this_content['installing'],
 				'logs'          => $this->logs,
 				'errors'        => $this->errors,
@@ -1540,14 +1569,18 @@ class Advanced_Import_Admin {
 	 * return mix
 	 * */
 	private function import_content_post_type_data() {
-		$post_type = ! empty( $_POST['content'] ) ? sanitize_text_field( $_POST['content'] ) : false;
+		if ( ! check_ajax_referer( 'advanced-import', 'wpnonce' ) ) {
+			return false;
+		}
+
+		$post_type = ! empty( $_POST['content'] ) ? sanitize_text_field( wp_unslash( $_POST['content'] ) ) : false;
 		$all_data  = $this->get_main_content_json();
 		if ( ! $post_type || ! isset( $all_data[ $post_type ] ) ) {
 			return false;
 		}
 
 		/*Import 10 posts at a time*/
-		$limit = 10 + ( isset( $_REQUEST['retry_count'] ) ? absint( $_REQUEST['retry_count'] ) : 0 );
+		$limit = 10 + ( isset( $_REQUEST['retry_count'] ) ? absint( wp_unslash( $_REQUEST['retry_count'] ) ) : 0 );
 
 		$limit = apply_filters( 'advanced_import_limit_at_time', $limit );
 		$x     = 0;
@@ -1595,9 +1628,14 @@ class Advanced_Import_Admin {
 		return false;
 	}
 
-	/*
-	set and get imported_post_ids
-	return mix*/
+	/**
+	 * Set and get imported post IDs from transient.
+	 *
+	 * @since 1.0.0
+	 * @param int|string|false $original_id Original post ID.
+	 * @param int|string|false $new_id      New post ID to map.
+	 * @return int|string|array|false Mapped ID, array of all IDs, or false.
+	 */
 	public function imported_post_id( $original_id = false, $new_id = false ) {
 		if ( is_array( $original_id ) || is_object( $original_id ) ) {
 			return false;
@@ -1622,10 +1660,15 @@ class Advanced_Import_Admin {
 		return false;
 	}
 
-	/*
-	set and get post_orphans/post parent
-	if parent is not already imported the child will be orphan
-	return mix*/
+	/**
+	 * Set and get post orphans/post parent mapping from transient.
+	 * If parent is not already imported, the child will be orphaned.
+	 *
+	 * @since 1.0.0
+	 * @param int|string|false $original_id       Original post ID.
+	 * @param int|string|false $missing_parent_id Missing parent ID to map.
+	 * @return int|string|array|false Mapped parent ID, array of all orphans, or false.
+	 */
 	private function post_orphans( $original_id = false, $missing_parent_id = false ) {
 		$post_ids = get_transient( 'post_orphans' );
 		if ( ! is_array( $post_ids ) ) {
@@ -1643,7 +1686,14 @@ class Advanced_Import_Admin {
 	}
 
 
-	/*set delayed post for later process*/
+	/**
+	 * Set delayed post for later processing.
+	 *
+	 * @since 1.0.0
+	 * @param string $post_type Post type slug.
+	 * @param array  $post_data Post data array.
+	 * @return void
+	 */
 	private function delay_post_process( $post_type, $post_data ) {
 		if ( ! isset( $this->delay_posts[ $post_type ] ) ) {
 			$this->delay_posts[ $post_type ] = array();
@@ -1652,10 +1702,15 @@ class Advanced_Import_Admin {
 	}
 
 
-	/*
-	Important Function
-	Import single Post/Content
-	*/
+	/**
+	 * Import a single post or content item.
+	 *
+	 * @since 1.0.0
+	 * @param string $post_type Post type slug.
+	 * @param array  $post_data Post data array.
+	 * @param int    $delayed   Whether this is a delayed import (0 or 1).
+	 * @return bool True on success, false on failure.
+	 */
 	private function process_import_single_post( $post_type, $post_data, $delayed = 0 ) {
 
 		$this->current_request = $this->current_request + 1;
@@ -1701,24 +1756,22 @@ class Advanced_Import_Admin {
 		/*don't use post_exists because it will dupe up on media with same name but different slug*/
 		if ( ! empty( $post_data['post_title'] ) && ! empty( $post_data['post_name'] ) ) {
 			global $wpdb;
-			$sql   = "
-                        SELECT ID, post_name, post_parent, post_type
-                        FROM $wpdb->posts
-                        WHERE post_name = %s
-                        AND post_title = %s
-                        AND post_type = %s
-					";
-			$pages = $wpdb->get_results(
-				$wpdb->prepare(
-					$sql,
-					array(
-						$post_data['post_name'],
-						$post_data['post_title'],
-						$post_type,
-					)
-				),
-				OBJECT_K
-			);
+			$cache_key = 'ai_post_lookup_' . md5( $post_data['post_name'] . '|' . $post_data['post_title'] . '|' . $post_type );
+			$pages     = wp_cache_get( $cache_key, 'advanced_import' );
+			if ( false === $pages ) {
+				$pages = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+					$wpdb->prepare(
+						"SELECT ID, post_name, post_parent, post_type FROM {$wpdb->posts} WHERE post_name = %s AND post_title = %s AND post_type = %s",
+						array(
+							$post_data['post_name'],
+							$post_data['post_title'],
+							$post_type,
+						)
+					),
+					OBJECT_K
+				);
+				wp_cache_set( $cache_key, $pages, 'advanced_import' );
+			}
 
 			foreach ( (array) $pages as $page ) {
 				if ( $page->post_name == $post_data['post_name'] ) {
@@ -1755,18 +1808,16 @@ class Advanced_Import_Admin {
 						return true; /*already done*/
 					}
 
-					// ignore post parent, we haven't imported those yet.
-					// $file_data = wp_remote_get($post_data['guid']);
 					$remote_url = $post_data['guid'];
 
-					$post_data['upload_date'] = date( 'Y/m', strtotime( $post_data['post_date_gmt'] ) );
+					$post_data['upload_date'] = gmdate( 'Y/m', strtotime( $post_data['post_date_gmt'] ) );
 
 					if ( isset( $post_data['meta'] ) ) {
 						foreach ( $post_data['meta'] as $key => $meta ) {
 							if ( $key == '_wp_attached_file' ) {
 								foreach ( (array) $meta as $meta_val ) {
-									if ( preg_match( '%^[0-9]{4}/[0-9]{2}%', $meta_val, $matches ) ) {
-										$post_data['upload_date'] = $matches[0];
+									if ( preg_match( '%^[0-9]{4}/[0-9]{2}%', $meta_val, $date_matches ) ) {
+										$post_data['upload_date'] = $date_matches[0];
 									}
 								}
 							}
@@ -1815,8 +1866,9 @@ class Advanced_Import_Admin {
 							if ( ! is_wp_error( $metadata ) ) {
 								wp_update_attachment_metadata( $attach_id, $metadata );
 							}
-						} else {
-							error_log( "Attachment file missing or unreadable: $file_path" );
+						} elseif ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+							// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
+							trigger_error( esc_html( "Attachment file missing or unreadable: $file_path" ), E_USER_WARNING );
 						}
 
 						/*remap resized image URLs, works by stripping the extension and remapping the URL stub.*/
@@ -1834,68 +1886,69 @@ class Advanced_Import_Admin {
 				}
 				break;
 
-			/*TODO*/
-			case 'elementor_library':
-				if ( empty( $elementor_library_id ) ) {
-					break;
-				}
-				if ( ! empty( $post_data['meta'] ) && is_array( $post_data['meta'] ) ) {
+		/*TODO*/
+		case 'elementor_library':
+			if ( ! empty( $post_data['meta'] ) && is_array( $post_data['meta'] ) ) {
 
-					/*fix for double json encoded stuff*/
-					foreach ( $post_data['meta'] as $meta_key => $meta_val ) {
-						if ( is_string( $meta_val ) && strlen( $meta_val ) && $meta_val[0] == '[' ) {
-							$test_json = @json_decode( $meta_val, true );
-							if ( is_array( $test_json ) ) {
-								$post_data['meta'][ $meta_key ] = $test_json;
-							}
+				/*fix for double json encoded stuff*/
+				foreach ( $post_data['meta'] as $meta_key => $meta_val ) {
+					if ( is_string( $meta_val ) && strlen( $meta_val ) && $meta_val[0] == '[' ) {
+						$test_json = json_decode( $meta_val, true );
+						if ( json_last_error() === JSON_ERROR_NONE && is_array( $test_json ) ) {
+							$post_data['meta'][ $meta_key ] = $test_json;
 						}
 					}
-
-					array_walk_recursive(
-						$post_data['meta'],
-						array(
-							advanced_import_elementor(),
-							'elementor_id_import',
-						)
-					);
 				}
-				/*do further filter if you need*/
-				$post_data['post_id'] = apply_filters( 'advanced_import_post_data', $post_data );
-				$post_data['ID']      = $elementor_library_id;
 
-				/*finally insert post data*/
+				array_walk_recursive(
+					$post_data['meta'],
+					array(
+						advanced_import_elementor(),
+						'elementor_id_import',
+					)
+				);
+			}
+			/*do further filter if you need*/
+			$post_data['post_id'] = apply_filters( 'advanced_import_post_data', $post_data );
+
+			/*finally insert post data*/
+			if ( $foundid > 0 ) {
+				$post_data['ID'] = $foundid;
 				$post_id = wp_update_post( $post_data, true );
-				if ( ! is_wp_error( $post_id ) ) {
+			} else {
+				$post_id = wp_insert_post( $post_data, true );
+			}
+			if ( ! is_wp_error( $post_id ) ) {
 
-					/*set id on imported_post_id*/
-					$this->imported_post_id( $post_data['post_id'], $post_id );
+				/*set id on imported_post_id*/
+				$this->imported_post_id( $post_data['post_id'], $post_id );
 
-					/*add/update post meta*/
-					if ( ! empty( $post_data['meta'] ) ) {
-						foreach ( $post_data['meta'] as $meta_key => $meta_val ) {
-							/*if the post has a featured image, take note of this in case of remap*/
-							if ( '_thumbnail_id' == $meta_key ) {
-								/*find this inserted id and use that instead.*/
-								$inserted_id = $this->imported_post_id( intval( $meta_val ) );
-								if ( $inserted_id ) {
-									$meta_val = $inserted_id;
-								}
+				/*add/update post meta*/
+				if ( ! empty( $post_data['meta'] ) ) {
+					foreach ( $post_data['meta'] as $meta_key => $meta_val ) {
+						/*if the post has a featured image, take note of this in case of remap*/
+						if ( '_thumbnail_id' == $meta_key ) {
+							/*find this inserted id and use that instead.*/
+							$inserted_id = $this->imported_post_id( intval( $meta_val ) );
+							if ( $inserted_id ) {
+								$meta_val = $inserted_id;
 							}
-							/*update meta*/
-							update_post_meta( $post_id, $meta_key, $meta_val );
 						}
+						/*update meta*/
+						update_post_meta( $post_id, $meta_key, $meta_val );
 					}
 				}
-				// not needed
-				// update_option('elementor_active_kit', $post_id);
-				if (
-					defined( 'ELEMENTOR_VERSION' )
-					||
-					defined( 'ELEMENTOR_PRO_VERSION' )
-				) {
-					\Elementor\Plugin::$instance->files_manager->clear_cache();
-				}
-				break;
+			}
+			// not needed
+			// update_option('elementor_active_kit', $post_id);
+			if (
+				defined( 'ELEMENTOR_VERSION' )
+				||
+				defined( 'ELEMENTOR_PRO_VERSION' )
+			) {
+				\Elementor\Plugin::$instance->files_manager->clear_cache();
+			}
+			break;
 
 			default:
 				/*Process Post Meta*/
@@ -1904,8 +1957,8 @@ class Advanced_Import_Admin {
 					/*fix for double json encoded stuff*/
 					foreach ( $post_data['meta'] as $meta_key => $meta_val ) {
 						if ( is_string( $meta_val ) && strlen( $meta_val ) && $meta_val[0] == '[' ) {
-							$test_json = @json_decode( $meta_val, true );
-							if ( is_array( $test_json ) ) {
+							$test_json = json_decode( $meta_val, true );
+							if ( json_last_error() === JSON_ERROR_NONE && is_array( $test_json ) ) {
 								$post_data['meta'][ $meta_key ] = $test_json;
 							}
 						}
@@ -2098,11 +2151,11 @@ class Advanced_Import_Admin {
 							wp_set_post_terms( $post_id, $ids, $tax );
 						}
 
-						if ( ( isset( $post_data['meta']['_elementor_data'] ) && ! empty( $post_data['meta']['_elementor_data'] ) ) ||
-							( isset( $post_data['meta']['_elementor_css'] ) && (bool) empty( $post_data['meta']['_elementor_css'] ) )
-						) {
-							advanced_import_elementor()->elementor_post( $post_id );
-						}
+					if ( ( isset( $post_data['meta']['_elementor_data'] ) && ! empty( $post_data['meta']['_elementor_data'] ) ) ||
+						( isset( $post_data['meta']['_elementor_css'] ) && ! empty( $post_data['meta']['_elementor_css'] ) )
+					) {
+						advanced_import_elementor()->elementor_post( $post_id );
+					}
 
 						/*Gutentor*/
 						$post    = get_post( $post_id );
@@ -2249,7 +2302,7 @@ class Advanced_Import_Admin {
 			'advanced_import_replace_content_string',
 			$content
 		);
-		return $content;
+		return $replaced_data;
 	}
 	/*Shortcode/Meta/Post Ids fixed end*/
 
@@ -2321,7 +2374,7 @@ class Advanced_Import_Admin {
 			WP_Filesystem();
 			global $wp_filesystem;
 			$file_data = $wp_filesystem->get_contents( $local_file );
-			$upload    = wp_upload_bits( $file_name, 0, $file_data, $post['upload_date'] );
+			$upload    = wp_upload_bits( $file_name, null, $file_data, $post['upload_date'] );
 			if ( $upload['error'] ) {
 				return new WP_Error( 'upload_dir_error', $upload['error'] );
 			}
@@ -2331,12 +2384,12 @@ class Advanced_Import_Admin {
 		if ( ! $upload || $upload['error'] ) {
 
 			/*get placeholder file in the upload dir with a unique, sanitized filename*/
-			$upload = wp_upload_bits( $file_name, 0, '', $post['upload_date'] );
+			$upload = wp_upload_bits( $file_name, null, '', $post['upload_date'] );
 			if ( $upload['error'] ) {
 				return new WP_Error( 'upload_dir_error', $upload['error'] );
 			}
 
-			$max_size = (int) apply_filters( 'import_attachment_size_limit', 0 );
+			$max_size = (int) apply_filters( 'advanced_import_attachment_size_limit', 0 );
 
 			$url = esc_url_raw( $url, array( 'http', 'https' ) );
 			if ( empty( $url ) || ! wp_http_validate_url( $url ) ) {
@@ -2392,6 +2445,7 @@ class Advanced_Import_Admin {
 			/*if file is too large*/
 			if ( ! empty( $max_size ) && $file_size > $max_size ) {
 				wp_delete_file( $upload['file'] );
+				/* translators: %s: maximum file size */
 				return new WP_Error( 'import_file_error', sprintf( esc_html__( 'Remote file is too large, limit is %s', 'advanced-import' ), size_format( $max_size ) ) );
 			}
 		}
@@ -2562,18 +2616,15 @@ class Advanced_Import_Admin {
 	 * @since 1.0.0
 	 * @access public
 	 *
-	 * @param string $string ceck if valid JSON.
+	 * @param string $string Check if valid JSON.
 	 * @return boolean
 	 */
 	function isJson( $string ) {
-		$test_json = $string;
-		if ( is_string( $string ) ) {
-			$test_json = json_decode( $string, true );
+		if ( ! is_string( $string ) ) {
+			return false;
 		}
-		if ( is_array( $test_json ) ) {
-			return true;
-		}
-		return false;
+		json_decode( $string, true );
+		return json_last_error() === JSON_ERROR_NONE;
 	}
 
 	/*
@@ -2651,9 +2702,8 @@ class Advanced_Import_Admin {
 		}
 
 		global $wp_rewrite;
-		$wp_rewrite->set_permalink_structure( '/%year%/%monthnum%/%day%/%postname%/' );
 		advanced_import_update_option( 'rewrite_rules', false );
-		$wp_rewrite->flush_rules( true );
+		$wp_rewrite->flush_rules( false );
 
 		return true;
 	}
@@ -2685,7 +2735,9 @@ class Advanced_Import_Admin {
 	public function complete_screen() {
 
 		/*check for security*/
-		check_admin_referer( 'advanced_import_nonce' );
+		if ( ! check_ajax_referer( 'advanced-import', 'wpnonce' ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'advanced-import' ) );
+		}
 
 		if ( ! current_user_can( 'upload_files' ) ) {
 			wp_send_json_error(
@@ -2707,14 +2759,16 @@ class Advanced_Import_Admin {
 
 		$message  = '<div class="ai-notification-title">';
 		$message .= '<p>' . esc_html__( 'Your Website is Ready!', 'advanced-import' ) . '</p>';
+		/* translators: %1$s: opening anchor tag, %2$s: closing anchor tag */
 		$message .= '<p class="ai-actions-buttons">' . sprintf( esc_html__( ' %1$sVisit your Site%2$s ', 'advanced-import' ), '<a target="_blank" href="' . esc_url( home_url( '/' ) ) . '">', '</a>' ) . '</p>';
+		/* translators: %1$s: opening anchor tag, %2$s: closing anchor tag */
 		$message .= '<p>' . sprintf( esc_html__( 'Congratulations! All Data is imported successfully. From %1$s WordPress dashboard%2$s you can make changes and modify any of the default content to suit your needs.', 'advanced-import' ), '<a href="' . esc_url( admin_url() ) . '">', '</a>' ) . '</p>';
 		$message .= '</div>';
 
 		$message = apply_filters( 'advanced_import_complete_message', $message );
 
 		do_action( 'advanced_import_before_complete_screen' );
-		echo advanced_import_allowed_html( $message );
+		echo wp_kses_post( $message );
 		do_action( 'advanced_import_after_complete_screen' );
 		exit;
 	}
@@ -2763,11 +2817,13 @@ class Advanced_Import_Admin {
 		wp_send_json_success( $response );
 	}
 
-	/*
-	callback function to current_screen
-	 * Add help Text
-	 * @param $screen object screen
-	 * */
+	/**
+	 * Add help text to the current screen.
+	 *
+	 * @since 1.0.0
+	 * @param WP_Screen $screen Current WP_Screen object.
+	 * @return void
+	 */
 	public function help_tabs( $screen ) {
 		if ( ! is_array( $this->hook_suffix ) || ! in_array( $screen->base, $this->hook_suffix ) ) {
 			return;
@@ -2781,10 +2837,12 @@ class Advanced_Import_Admin {
 				'content' =>
 					'<h2>' . __( 'Information', 'advanced-import' ) . '</h2>' .
 					'<p>' . sprintf(
+						/* translators: %s: link to Advanced Export plugin */
 						__( 'Export you content via, <a href="%s" target="_blank">Advanced Export</a>. You can import export content, widget, customizer and media files too.', 'advanced-import' ),
 						'https://wordpress.org/plugins/advanced-export/'
 					) . '</p>' .
 					'<p>' . sprintf(
+						/* translators: %1$s: link to Advanced Export, %2$s: link to Advanced Import */
 						__( 'The zip file exported via <a href="%1$s" target="_blank">Advanced Export</a>. can be imported from this plugin <a href="%2$s">Advanced Import</a>.', 'advanced-import' ),
 						'https://wordpress.org/support/plugin/advanced-export',
 						'https://wordpress.org/support/plugin/advanced-import'
@@ -2803,7 +2861,7 @@ class Advanced_Import_Admin {
 				'id'      => 'ai_help_tab_reset',
 				'title'   => __( 'Reset wizard', 'advanced-import' ),
 				'content' =>
-					'<h2>' . __( '<strong>WordPress Reset</strong>', 'advanced-import' ) . '</h2>' .
+					'<h2><strong>' . __( 'WordPress Reset', 'advanced-import' ) . '</strong></h2>' .
 					'<p>' . __( 'If no important data on your site. You can reset the WordPress back to default again!', 'advanced-import' ) . '</p>' .
 					'<p class="submit">' . wp_nonce_field( 'advanced-import-reset', 'advanced-import-reset', true, false ) . '<a href="' . esc_url( $reset_url ) . '" class="button button-primary ai-wp-reset">' . __( 'Run the Reset Wizard', 'advanced-import' ) . '</a></p>',
 			)
@@ -2821,7 +2879,7 @@ class Advanced_Import_Admin {
 		$has_admin_notice = ob_get_contents();
 		ob_end_clean();
 		if ( $has_admin_notice ) {
-			$has_admin_notice = '<h2>' . __( '<strong>Allow Track</strong>', 'advanced-import' ) . '</h2>' . $has_admin_notice;
+			$has_admin_notice = '<h2><strong>' . __( 'Allow Track', 'advanced-import' ) . '</strong></h2>' . $has_admin_notice;
 			$screen->add_help_tab(
 				array(
 					'id'      => 'ai_help_tab_track',

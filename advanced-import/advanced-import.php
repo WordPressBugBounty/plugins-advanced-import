@@ -14,7 +14,9 @@ if ( ! defined( 'WPINC' ) ) {
  * Plugin Name:       Advanced Import
  * Plugin URI:        https://addonspress.com/item/advanced-import
  * Description:       Easily import demo data for WordPress sites, including posts, pages, media, widgets, customizer settings, and Gutenberg Blocks with ease.
- * Version:           1.4.6
+ * Version:           2.0.0
+ * Requires at least: 6.2
+ * Requires PHP:      7.4
  * Author:            AddonsPress
  * Author URI:        https://addonspress.com/
  * License:           GPL-2.0+
@@ -24,15 +26,15 @@ if ( ! defined( 'WPINC' ) ) {
  */
 
 /*Define Constants for this plugin*/
-define( 'ADVANCED_IMPORT_VERSION', '1.4.6' );
+define( 'ADVANCED_IMPORT_VERSION', '2.0.0' );
 define( 'ADVANCED_IMPORT_PLUGIN_NAME', 'advanced-import' );
 define( 'ADVANCED_IMPORT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'ADVANCED_IMPORT_URL', plugin_dir_url( __FILE__ ) );
-define( 'ADVANCED_IMPORT_SCRIPT_PREFIX', ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '.min' : '.min' );
+define( 'ADVANCED_IMPORT_SCRIPT_PREFIX', ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min' );
 
-$upload_dir                   = wp_upload_dir();
-$advanced_import_temp         = $upload_dir['basedir'] . '/advanced-import-temp/';
-$advanced_import_temp_zip     = $upload_dir['basedir'] . '/advanced-import-temp-zip/';
+$advanced_import_upload_dir   = wp_upload_dir();
+$advanced_import_temp         = $advanced_import_upload_dir['basedir'] . '/advanced-import-temp/';
+$advanced_import_temp_zip     = $advanced_import_upload_dir['basedir'] . '/advanced-import-temp-zip/';
 $advanced_import_temp_uploads = $advanced_import_temp . '/uploads/';
 
 define( 'ADVANCED_IMPORT_TEMP', $advanced_import_temp );
@@ -43,7 +45,7 @@ define( 'ADVANCED_IMPORT_TEMP_UPLOADS', $advanced_import_temp_uploads );
  * The code that runs during plugin activation.
  * This action is documented in includes/class-advanced-import-activator.php
  */
-function activate_advanced_import() {
+function advanced_import_activate() {
 	require_once ADVANCED_IMPORT_PATH . 'includes/class-advanced-import-activator.php';
 	Advanced_Import_Activator::activate();
 }
@@ -52,13 +54,13 @@ function activate_advanced_import() {
  * The code that runs during plugin deactivation.
  * This action is documented in includes/class-advanced-import-deactivator.php
  */
-function deactivate_advanced_import() {
+function advanced_import_deactivate() {
 	require_once ADVANCED_IMPORT_PATH . 'includes/class-advanced-import-deactivator.php';
 	Advanced_Import_Deactivator::deactivate();
 }
 
-register_activation_hook( __FILE__, 'activate_advanced_import' );
-register_deactivation_hook( __FILE__, 'deactivate_advanced_import' );
+register_activation_hook( __FILE__, 'advanced_import_activate' );
+register_deactivation_hook( __FILE__, 'advanced_import_deactivate' );
 
 /**
  * The core plugin class that is used to define internationalization,

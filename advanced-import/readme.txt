@@ -1,16 +1,16 @@
-=== Advanced Import: One-Click Demo Import for WordPress ===
+=== Advanced Import ===
 
-Contributors: addonspress, codersantosh, acmeit  
-Donate link: https://addonspress.com/  
-Tags: demo import, theme import, widget import, customizer import, gutenberg import  
-Requires at least: 5.0  
-Tested up to: 6.9  
-Requires PHP: 5.6.20  
-Stable tag: 1.4.6
-License: GPLv2 or later  
-License URI: http://www.gnu.org/licenses/gpl-2.0.html  
+Contributors: addonspress, codersantosh, acmeit
+Donate link: https://addonspress.com/
+Tags: demo import, theme import, widget import, customizer import, gutenberg import
+Requires at least: 6.2
+Tested up to: 7.0
+Requires PHP: 7.4
+Stable tag: 2.0.0
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Advanced Import simplifies importing demo data for WordPress sites, enabling users to import posts, pages, media, widgets, customizer settings, and Gutenberg Blocks with ease.
+Easily import demo data including posts, pages, media, widgets, customizer settings, and Gutenberg Blocks.
 
 == Description ==
 
@@ -225,6 +225,32 @@ Yes, many themes are using this plugin, for example, you can look on [CosmosWP T
 6. The frontend of Opus Blog after Import
 
 == Changelog ==
+
+= 2.0.0 =
+* Requires PHP: 7.4
+* Tested up to: WordPress 6.7
+* Bug Fix: Fixed demo import halting silently after content screen renders due to strict mode JavaScript error.
+* Bug Fix: Fixed AJAX nonce validation in import_content and complete_screen handlers.
+* Security: Improved input sanitization across all forms and AJAX handlers.
+* Security: Hardened AJAX request validation with unified nonce checks.
+* Security: Secured remote theme installation requests against SSRF attacks.
+* Security: Moved log file out of publicly accessible uploads directory.
+* Bug Fix: Fixed an issue where content could be imported twice during demo import.
+* Bug Fix: Elementor template library data now imports correctly.
+* Bug Fix: Fixed Elementor CSS regeneration for imported posts.
+* Bug Fix: The `advanced_import_replace_content_string` filter now works as expected.
+* Bug Fix: Fixed JSON validation that could cause errors during import.
+* Bug Fix: Fixed plugin installation error reporting.
+* Bug Fix: Fixed installer error handling for plugin and theme installation.
+* Bug Fix: Fixed timing issues in the import process UI.
+* Bug Fix: Fixed AJAX error handling in the import workflow.
+* Bug Fix: Fixed script loading in SCRIPT_DEBUG mode.
+* Enhancement: Scheduled tasks are now properly removed when the plugin is deactivated.
+* Enhancement: All plugin data is now cleaned up on uninstall.
+* Enhancement: Tracking option key is now properly namespaced to prevent conflicts.
+* Enhancement: Improved ZIP file validation reliability.
+* Enhancement: Elementor imports now process all items correctly.
+* Enhancement: Improved license verification compatibility.
 
 = 1.4.6 =
 * Security Fix: Fixed Server-Side Request Forgery (SSRF) vulnerability in demo import from URL feature.

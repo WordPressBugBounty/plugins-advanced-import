@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function advanced_import_allowed_html( $input ) {
 	$allowed_html = wp_kses_allowed_html( 'post' );
 	$output       = wp_kses( $input, $allowed_html );
@@ -47,29 +52,44 @@ function advanced_import_add_installed_time() {
 }
 
 function advanced_import_add_log( $entry, $file = 'advanced-import.log', $mode = 'default' ) {
-	// Get WordPress uploads directory.
-	$upload_dir = wp_upload_dir();
-	$upload_dir = $upload_dir['basedir'];
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	WP_Filesystem();
+	global $wp_filesystem;
+
+	// Use WP_CONTENT_DIR instead of uploads directory to avoid public exposure.
+	$log_dir = WP_CONTENT_DIR . '/logs';
+	if ( ! $wp_filesystem->is_dir( $log_dir ) ) {
+		wp_mkdir_p( $log_dir );
+	}
 	// If the entry is array, json_encode.
 	if ( is_array( $entry ) ) {
-		$entry = json_encode( $entry );
+		$entry = wp_json_encode( $entry );
 	}
 	// Write the log file.
-	$file = $upload_dir . '/' . $file;
-	if ( 'default' === $mode ) {
-		if ( file_exists( $file ) ) {
-			$mode = 'a';
-		} else {
-			$mode = 'w';
+	$file_path = $log_dir . '/' . $file;
+
+	$existing = '';
+	if ( 'default' === $mode || 'a' === $mode ) {
+		if ( $wp_filesystem->exists( $file_path ) ) {
+			$existing = $wp_filesystem->get_contents( $file_path );
 		}
 	}
 
-	$file  = fopen( $file, $mode );
-	$bytes = fwrite( $file, $entry . "\n" );
-	fclose( $file );
-	return $bytes;
+	$new_entry = $existing . $entry . "\n";
+	if ( ! $wp_filesystem->put_contents( $file_path, $new_entry, FS_CHMOD_FILE ) ) {
+		return 0;
+	}
+	return strlen( $entry ) + 1;
 }
 
+/**
+ * Get a WordPress post by its title.
+ *
+ * @since 1.0.0
+ * @param string $title     Post title.
+ * @param string $post_type Post type slug. Default 'page'.
+ * @return WP_Post|false WP_Post object on success, false on failure.
+ */
 function advanced_import_get_post_by_title( $title, $post_type = 'page' ) {
 	$args  = array(
 		'post_type'      => $post_type,
@@ -234,7 +254,7 @@ if ( ! function_exists( 'advanced_import_install_plugin' ) ) {
 						/* translators: %1$s is the plugin name, %2$s is error message */
 						esc_html__( 'Error retrieving information for plugin "%1$s": %2$s', 'advanced-import' ),
 						esc_html( $name ),
-						esc_html( $result->get_error_message() )
+						esc_html( $api->get_error_message() )
 					),
 				);
 			}
@@ -270,13 +290,13 @@ if ( ! function_exists( 'advanced_import_install_plugin' ) ) {
 			);
 		} elseif ( $skin->get_errors()->get_error_code() ) {
 			return array(
-				'code'    => $skin->et_error_code(),
+				'code'    => $skin->get_errors()->get_error_code(),
 				'success' => false,
 				'message' => sprintf(
 					/* translators: %1$s is the plugin name, %2$s is error message */
 					esc_html__( 'Error installing plugin "%1$s": %2$s', 'advanced-import' ),
 					esc_html( $name ),
-					esc_html( $skin->get_error_messages() )
+					esc_html( $skin->get_errors()->get_error_message() )
 				),
 			);
 		} elseif ( is_null( $result ) ) {
@@ -417,7 +437,14 @@ if ( ! function_exists( 'advanced_import_install_theme' ) ) {
 		// Fetch the download link from WordPress.org API if source is not provided.
 		if ( empty( $source ) ) {
 			$request_url = 'https://api.wordpress.org/themes/info/1.1/?action=theme_information&request[slug]=' . $slug;
-			$response    = wp_remote_get( $request_url );
+			$response    = wp_safe_remote_get(
+				$request_url,
+				array(
+					'timeout'            => 30,
+					'redirection'        => 3,
+					'reject_unsafe_urls' => true,
+				)
+			);
 
 			if ( is_wp_error( $response ) ) {
 				return array(

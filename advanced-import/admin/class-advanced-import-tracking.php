@@ -55,7 +55,7 @@ class Advanced_Import_Tracking {
 		$this->hide_notice_opt_key  = 'agent_hide_notice';
 		$this->agent_active_opt_key = 'is_active_this_track';
 
-		$this->agents_opt_key = 'agent_' . md5( $this->remote_url );/*unique per remote url*/
+		$this->agents_opt_key = ADVANCED_IMPORT_PLUGIN_NAME . '-agent-' . md5( $this->remote_url );/*unique per remote url*/
 
 		$this->init();
 
@@ -175,7 +175,6 @@ class Advanced_Import_Tracking {
 	/**
 	 * Default Options
 	 *
-	 * @param null
 	 * @return array $advanced_import_default_options
 	 *
 	 * @since  1.3.6
@@ -305,7 +304,7 @@ class Advanced_Import_Tracking {
 		}
 
 		$this->setup_data();
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			$this->api_url,
 			array(
 				'method'      => 'POST',
@@ -367,9 +366,6 @@ class Advanced_Import_Tracking {
 	 * @return void
 	 */
 	public function schedule_send() {
-		if ( isset( $_GET['acmeit_verify_user_secret_key_rand_3022'] ) ) {
-			die( 'equal' );
-		}
 		if ( wp_doing_cron() ) {
 			add_action( 'advanced_import_weekly_scheduled_events', array( $this, 'do_post' ) );
 		}
