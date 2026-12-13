@@ -1,0 +1,16 @@
+{
+  "name": "advanced-import",
+  "version": "2.0.1",
+  "description": "Easily import demo data for WordPress sites, including posts, pages, media, widgets, customizer settings, and Gutenberg Blocks with ease.",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "packages-update": "wp-scripts packages-update",
+    "deploy": "npm run build && node deploy.js"
+  },
+  "author": "codersantosh",
+  "license": "GPL-2.0+",
+  "devDependencies": {
+    "@wordpress/scripts": "^30.27.0"
+  }
+}
