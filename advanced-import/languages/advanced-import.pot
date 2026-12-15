@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Import 2.0.2\n"
+"Project-Id-Version: Advanced Import 2.0.2.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/advanced-import\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T04:41:58Z\n"
+"POT-Creation-Date: 2026-12-14T10:38:30Z\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: advanced-import\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: advanced-import.php
 #: admin/class-advanced-import-admin.php:457
-#: admin/class-advanced-import-admin.php:2873
+#: admin/class-advanced-import-admin.php:2871
 msgid "Advanced Import"
 msgstr ""
 
@@ -57,7 +57,7 @@ msgid "Failed"
 msgstr ""
 
 #: admin/class-advanced-import-admin.php:328
-#: admin/class-advanced-import-admin.php:1557
+#: admin/class-advanced-import-admin.php:1555
 msgid "Error"
 msgstr ""
 
@@ -172,433 +172,433 @@ msgstr ""
 msgid "Demo Import"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:478
+#: admin/class-advanced-import-admin.php:476
 #: admin/class-advanced-import-template.php:137
 msgid "Processing... Please do not refresh this page or do not go to other url!"
 msgstr ""
 
 #. translators: 1: current theme
-#: admin/class-advanced-import-admin.php:498
+#: admin/class-advanced-import-admin.php:496
 #, php-format
 msgid "Welcome to the Advanced Import for %s."
 msgstr ""
 
 #. translators: 1: current theme
-#: admin/class-advanced-import-admin.php:501
+#: admin/class-advanced-import-admin.php:499
 #, php-format
 msgid "Thank you for choosing the %s theme. This quick demo import setup will help you configure your new website like theme demo. It will install the required WordPress plugins, default content and tell you a little about Help &amp; Support options. It should only take less than 5 minutes."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:508
+#: admin/class-advanced-import-admin.php:506
 msgid "It looks like you have already run the demo import for this theme."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:525
-#: admin/class-advanced-import-admin.php:580
-#: admin/class-advanced-import-admin.php:1044
-#: admin/class-advanced-import-admin.php:1089
-#: admin/class-advanced-import-admin.php:1116
-#: admin/class-advanced-import-admin.php:1354
-#: admin/class-advanced-import-admin.php:1439
-#: admin/class-advanced-import-admin.php:2745
+#: admin/class-advanced-import-admin.php:523
+#: admin/class-advanced-import-admin.php:578
+#: admin/class-advanced-import-admin.php:1042
+#: admin/class-advanced-import-admin.php:1087
+#: admin/class-advanced-import-admin.php:1114
+#: admin/class-advanced-import-admin.php:1352
+#: admin/class-advanced-import-admin.php:1437
+#: admin/class-advanced-import-admin.php:2743
 #: admin/class-reset.php:244
 msgid "Sorry, you are not allowed to install demo on this site."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:541
-#: admin/class-advanced-import-admin.php:604
-#: admin/class-advanced-import-admin.php:744
+#: admin/class-advanced-import-admin.php:539
+#: admin/class-advanced-import-admin.php:602
+#: admin/class-advanced-import-admin.php:742
 msgid "Error on unzipping, Please try again"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:551
-#: admin/class-advanced-import-admin.php:614
-#: admin/class-advanced-import-admin.php:756
+#: admin/class-advanced-import-admin.php:549
+#: admin/class-advanced-import-admin.php:612
+#: admin/class-advanced-import-admin.php:754
 msgid "Invalid Zip File"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:557
-#: admin/class-advanced-import-admin.php:620
-#: admin/class-advanced-import-admin.php:762
+#: admin/class-advanced-import-admin.php:555
+#: admin/class-advanced-import-admin.php:618
+#: admin/class-advanced-import-admin.php:760
 #: admin/class-reset.php:256
 msgid "Success"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:563
+#: admin/class-advanced-import-admin.php:561
 msgid "No Zip File Found"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:629
-#: admin/class-advanced-import-admin.php:639
+#: admin/class-advanced-import-admin.php:627
+#: admin/class-advanced-import-admin.php:637
 msgid "Invalid demo file URL."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:649
+#: admin/class-advanced-import-admin.php:647
 msgid "Invalid demo file URL host."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:661
+#: admin/class-advanced-import-admin.php:659
 msgid "Demo URL host is not allowed."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:687
+#: admin/class-advanced-import-admin.php:685
 msgid "Remote file could not be downloaded."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:708
+#: admin/class-advanced-import-admin.php:706
 msgid "Remote server did not respond, Contact to Theme Author"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:721
+#: admin/class-advanced-import-admin.php:719
 msgid "Zero size file downloaded, Contact to Theme Author"
 msgstr ""
 
 #. translators: %s: maximum file size
-#: admin/class-advanced-import-admin.php:733
-#: admin/class-advanced-import-admin.php:2449
+#: admin/class-advanced-import-admin.php:731
+#: admin/class-advanced-import-admin.php:2447
 #, php-format
 msgid "Remote file is too large, limit is %s"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:770
+#: admin/class-advanced-import-admin.php:768
 msgid "File not allowed"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:787
+#: admin/class-advanced-import-admin.php:785
 msgid "All"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:805
+#: admin/class-advanced-import-admin.php:803
 msgid "Search..."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:812
+#: admin/class-advanced-import-admin.php:810
 msgid "Upload zip"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:823
+#: admin/class-advanced-import-admin.php:821
 msgid "Categories"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:833
+#: admin/class-advanced-import-admin.php:831
 msgid "All Categories"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:907
+#: admin/class-advanced-import-admin.php:905
 msgid "Author: "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:913
+#: admin/class-advanced-import-admin.php:911
 msgid "Details"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:920
+#: admin/class-advanced-import-admin.php:918
 msgid "Premium"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:930
+#: admin/class-advanced-import-admin.php:928
 msgid "Preview"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:970
+#: admin/class-advanced-import-admin.php:968
 msgid "Upload a zip file containing demo content"
 msgstr ""
 
 #. translators: %s: maximum upload file size
-#: admin/class-advanced-import-admin.php:976
+#: admin/class-advanced-import-admin.php:974
 #, php-format
 msgid "Maximum upload file size: %s"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:981
+#: admin/class-advanced-import-admin.php:979
 msgid "Select File and Try Again!"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:986
+#: admin/class-advanced-import-admin.php:984
 msgid "Upload Demo Zip"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:989
+#: admin/class-advanced-import-admin.php:987
 msgid "Not right now"
 msgstr ""
 
 #. translators: %s: theme name
-#: admin/class-advanced-import-admin.php:1057
+#: admin/class-advanced-import-admin.php:1055
 #, php-format
 msgid "We are installing the %s theme..."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1129
+#: admin/class-advanced-import-admin.php:1127
 msgid "Your website needs a few essential plugins. We are installing them..."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1161
+#: admin/class-advanced-import-admin.php:1159
 msgid "No Recommended Plugins"
 msgstr ""
 
 #. translators: %s: post type title
-#: admin/class-advanced-import-admin.php:1260
+#: admin/class-advanced-import-admin.php:1258
 #, php-format
 msgid "This will create default %s as seen in the demo."
+msgstr ""
+
+#: admin/class-advanced-import-admin.php:1259
+#: admin/class-advanced-import-admin.php:1314
+#: admin/class-advanced-import-admin.php:1328
+msgid "Pending."
+msgstr ""
+
+#: admin/class-advanced-import-admin.php:1260
+msgid "Installing."
 msgstr ""
 
 #: admin/class-advanced-import-admin.php:1261
 #: admin/class-advanced-import-admin.php:1316
 #: admin/class-advanced-import-admin.php:1330
-msgid "Pending."
-msgstr ""
-
-#: admin/class-advanced-import-admin.php:1262
-msgid "Installing."
-msgstr ""
-
-#: admin/class-advanced-import-admin.php:1263
-#: admin/class-advanced-import-admin.php:1318
-#: admin/class-advanced-import-admin.php:1332
 msgid "Success."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1314
+#: admin/class-advanced-import-admin.php:1312
 msgid "Widgets"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1315
+#: admin/class-advanced-import-admin.php:1313
 msgid "Insert default sidebar widgets as seen in the demo."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1317
+#: admin/class-advanced-import-admin.php:1315
 msgid "Installing Default Widgets."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1328
+#: admin/class-advanced-import-admin.php:1326
 msgid "Settings"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1329
+#: admin/class-advanced-import-admin.php:1327
 msgid "Configure default settings."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1331
+#: admin/class-advanced-import-admin.php:1329
 msgid "Installing Default Settings."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1376
+#: admin/class-advanced-import-admin.php:1374
 msgid "It's time to insert some demo content for your new WordPress Site. Once inserted, this content can be managed from the WordPress admin dashboard. "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1385
+#: admin/class-advanced-import-admin.php:1383
 msgid "Item"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1386
+#: admin/class-advanced-import-admin.php:1384
 msgid "Description"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1387
+#: admin/class-advanced-import-admin.php:1385
 msgid "Status"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1431
-#: admin/class-advanced-import-admin.php:2739
+#: admin/class-advanced-import-admin.php:1429
+#: admin/class-advanced-import-admin.php:2737
 msgid "Security check failed."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1472
+#: admin/class-advanced-import-admin.php:1470
 msgid "No content Found"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1483
+#: admin/class-advanced-import-admin.php:1481
 msgid "Starting import for "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1501
+#: admin/class-advanced-import-admin.php:1499
 msgid "Finish writing "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1501
+#: admin/class-advanced-import-admin.php:1499
 msgid " delayed posts to transient "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1618
+#: admin/class-advanced-import-admin.php:1616
 msgid "Insert old TERM ID "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1618
+#: admin/class-advanced-import-admin.php:1616
 msgid " as new TERM ID: "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1649
+#: admin/class-advanced-import-admin.php:1647
 msgid "Insert old ID "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1649
+#: admin/class-advanced-import-admin.php:1647
 msgid " as new ID: "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1651
+#: admin/class-advanced-import-admin.php:1649
 msgid "Replacement OLD ID "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1718
-#: admin/class-advanced-import-admin.php:2332
+#: admin/class-advanced-import-admin.php:1716
+#: admin/class-advanced-import-admin.php:2330
 msgid "Processing "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1979
-#: admin/class-advanced-import-admin.php:2000
-#: admin/class-advanced-import-admin.php:2018
-#: admin/class-advanced-import-admin.php:2051
+#: admin/class-advanced-import-admin.php:1977
+#: admin/class-advanced-import-admin.php:1998
+#: admin/class-advanced-import-admin.php:2016
+#: admin/class-advanced-import-admin.php:2049
 msgid "Unable to find replacement. Continue anyway.... content will most likely break.."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:1982
-#: admin/class-advanced-import-admin.php:2003
-#: admin/class-advanced-import-admin.php:2021
+#: admin/class-advanced-import-admin.php:1980
+#: admin/class-advanced-import-admin.php:2001
+#: admin/class-advanced-import-admin.php:2019
 msgid "Unable to find replacement. Delaying...."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2048
+#: admin/class-advanced-import-admin.php:2046
 msgid "Unable to find TAXONOMY replacement for "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2048
+#: admin/class-advanced-import-admin.php:2046
 msgid "in content."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2332
+#: admin/class-advanced-import-admin.php:2330
 msgid "delayed posts"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2339
+#: admin/class-advanced-import-admin.php:2337
 msgid "- Successfully processed "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2339
-#: admin/class-advanced-import-admin.php:2347
-#: admin/class-advanced-import-admin.php:2353
+#: admin/class-advanced-import-admin.php:2337
+#: admin/class-advanced-import-admin.php:2345
+#: admin/class-advanced-import-admin.php:2351
 msgid " ID "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2339
+#: admin/class-advanced-import-admin.php:2337
 msgid " previously."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2343
-#: admin/class-advanced-import-admin.php:2351
+#: admin/class-advanced-import-admin.php:2341
+#: admin/class-advanced-import-admin.php:2349
 msgid " ( "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2343
-#: admin/class-advanced-import-admin.php:2351
+#: admin/class-advanced-import-admin.php:2341
+#: admin/class-advanced-import-admin.php:2349
 msgid " delayed posts remain ) "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2347
+#: admin/class-advanced-import-admin.php:2345
 msgid " - Successfully found delayed replacement for "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2353
+#: admin/class-advanced-import-admin.php:2351
 msgid " - Not found delayed replacement for "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2397
+#: admin/class-advanced-import-admin.php:2395
 msgid "Invalid remote file URL"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2416
+#: admin/class-advanced-import-admin.php:2414
 msgid "Remote file could not be downloaded"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2428
+#: admin/class-advanced-import-admin.php:2426
 msgid "Remote server did not respond"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2436
+#: admin/class-advanced-import-admin.php:2434
 msgid "Remote file is incorrect size"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2442
+#: admin/class-advanced-import-admin.php:2440
 msgid "Zero size file downloaded"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2717
+#: admin/class-advanced-import-admin.php:2715
 msgid "ERROR!!!! "
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2761
+#: admin/class-advanced-import-admin.php:2759
 msgid "Your Website is Ready!"
 msgstr ""
 
 #. translators: %1$s: opening anchor tag, %2$s: closing anchor tag
-#: admin/class-advanced-import-admin.php:2763
+#: admin/class-advanced-import-admin.php:2761
 #, php-format
 msgid " %1$sVisit your Site%2$s "
 msgstr ""
 
 #. translators: %1$s: opening anchor tag, %2$s: closing anchor tag
-#: admin/class-advanced-import-admin.php:2765
+#: admin/class-advanced-import-admin.php:2763
 #, php-format
 msgid "Congratulations! All Data is imported successfully. From %1$s WordPress dashboard%2$s you can make changes and modify any of the default content to suit your needs."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2790
+#: admin/class-advanced-import-admin.php:2788
 msgid "No plugin specified."
 msgstr ""
 
+#: admin/class-advanced-import-admin.php:2834
 #: admin/class-advanced-import-admin.php:2836
-#: admin/class-advanced-import-admin.php:2838
 msgid "Information"
 msgstr ""
 
 #. translators: %s: link to Advanced Export plugin
-#: admin/class-advanced-import-admin.php:2841
+#: admin/class-advanced-import-admin.php:2839
 #, php-format
 msgid "Export you content via, <a href=\"%s\" target=\"_blank\">Advanced Export</a>. You can import export content, widget, customizer and media files too."
 msgstr ""
 
 #. translators: %1$s: link to Advanced Export, %2$s: link to Advanced Import
-#: admin/class-advanced-import-admin.php:2846
+#: admin/class-advanced-import-admin.php:2844
 #, php-format
 msgid "The zip file exported via <a href=\"%1$s\" target=\"_blank\">Advanced Export</a>. can be imported from this plugin <a href=\"%2$s\">Advanced Import</a>."
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2850
+#: admin/class-advanced-import-admin.php:2848
 msgid "Community forum"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2850
+#: admin/class-advanced-import-admin.php:2848
 msgid "Author"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2862
+#: admin/class-advanced-import-admin.php:2860
 msgid "Reset wizard"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2864
+#: admin/class-advanced-import-admin.php:2862
 #: admin/class-reset.php:219
 msgid "WordPress Reset"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2865
+#: admin/class-advanced-import-admin.php:2863
 #: admin/class-reset.php:219
 msgid "If no important data on your site. You can reset the WordPress back to default again!"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2866
+#: admin/class-advanced-import-admin.php:2864
 #: admin/class-reset.php:220
 msgid "Run the Reset Wizard"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2871
+#: admin/class-advanced-import-admin.php:2869
 msgid "More information:"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2872
+#: admin/class-advanced-import-admin.php:2870
 msgid "Advanced Export"
 msgstr ""
 
-#: admin/class-advanced-import-admin.php:2882
-#: admin/class-advanced-import-admin.php:2886
+#: admin/class-advanced-import-admin.php:2880
+#: admin/class-advanced-import-admin.php:2884
 msgid "Allow Track"
 msgstr ""
 
